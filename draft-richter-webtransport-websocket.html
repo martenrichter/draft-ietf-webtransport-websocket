@@ -10,23 +10,23 @@
        WebTransport  , a protocol framework within the Web security model, empowers Web clients to initiate secure multiplexed transport for low-level client-server interactions with remote servers.
 This document outlines a protocol, based on WebSocket  , offering WebTransport capabilities similar to the HTTP/2 variant  . It serves as an alternative when UDP-based protocols are inaccessible, and the client environment exclusively supports WebSocket  . 
     " name="description">
-<meta content="xml2rfc 3.28.1" name="generator">
+<meta content="xml2rfc 3.35.0" name="generator">
 <meta content="Internet-Draft" name="keyword">
 <meta content="draft-richter-webtransport-websocket-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.28.1
-    Python 3.12.10
-    ConfigArgParse 1.7
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
-    intervaltree 3.1.0
+    intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 5.3.0
-    platformdirs 4.3.8
+    lxml 6.2.1
+    natsort 8.4.0
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.2
-    requests 2.32.3
-    setuptools 70.3.0
-    wcwidth 0.2.13
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-richter-webtransport-websocket.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -62,7 +62,6 @@ This document outlines a protocol, based on WebSocket  , offering WebTransport c
   src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
-
 @font-face {
   font-family: 'Lora';
   font-style: italic;
@@ -111,7 +110,6 @@ This document outlines a protocol, based on WebSocket  , offering WebTransport c
   src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-
 @font-face {
   font-family: 'Lora';
   font-style: normal;
@@ -167,7 +165,7 @@ This document outlines a protocol, based on WebSocket  , offering WebTransport c
   font-weight: 400;
   font-display: swap;
   src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: 'Oxygen Mono';
@@ -175,7 +173,7 @@ This document outlines a protocol, based on WebSocket  , offering WebTransport c
   font-weight: 400;
   font-display: swap;
   src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -292,16 +290,19 @@ h1, h2, h3, h4, h5, h6 {
   font-size-adjust: 0.5;
   color: var(--title-color);
 }
-h1#title {
-  font-size: 32px;
-  line-height: 40px;
-  clear: both;
-}
-h1#title, h1#rfcnum {
-  margin: 1.5em 0 0.2em;
-}
-h1#rfcnum + h1#title {
-  margin: 0.2em 0;
+h1 {
+  &#title {
+    font-size: 32px;
+    line-height: 40px;
+    clear: both;
+    margin: 1.5em 0 0.2em;
+  }
+  &#rfcnum {
+    margin: 1.5em 0 0.2em;
+    & + h1#title {
+      margin: 0.2em 0;
+    }
+  }
 }
 
 h1, h2, h3 {
@@ -321,10 +322,10 @@ h4, h5, h6 {
 #abstract+p {
   font-size: 18px;
   line-height: 24px;
-}
-#abstract+p code, #abstract+p samp, #abstract+p tt {
-  font-size: 16px;
-  line-height: 0;
+  & code, & samp, & tt {
+    font-size: 16px;
+    line-height: 0;
+  }
 }
 
 p {
@@ -335,59 +336,59 @@ p {
 div {
   margin: 0;
 }
-.alignRight.art-text {
-  background-color: var(--highlight-color);
-  border: 1px solid var(--line-color);
-  border-radius: 3px;
-  padding: 0.5em 1em 0;
-  margin-bottom: 0.5em;
-}
-.alignRight.art-text pre {
-  padding: 0;
-  width: auto;
-}
 .alignRight {
   margin: 1em 0;
-}
-.alignRight > *:first-child {
-  border: none;
-  margin: 0;
-  float: right;
-  clear: both;
-}
-.alignRight > *:nth-child(2) {
-  clear: both;
-  display: block;
-  border: none;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    margin: 0;
+    float: right;
+    clear: both;
+  }
+  & > *:nth-child(2) {
+    clear: both;
+    display: block;
+    border: none;
+  }
 }
 svg {
   display: block;
-}
-/* font-family isn't space-separated, but =~ will have to do */
-svg[font-family~="monospace" i], svg [font-family~="monospace" i] {
-  font-family: var(--font-mono);
-}
-.alignCenter.art-text {
-  background-color: var(--highlight-color);
-  border: 1px solid var(--line-color);
-  border-radius: 3px;
-  padding: 0.5em 1em 0;
-  margin-bottom: 0.5em;
-}
-.alignCenter.art-text pre {
-  padding: 0;
-  width: auto;
+  /* font-family isn't space-separated, but =~ will have to do */
+  &[font-family~="monospace" i], & [font-family~="monospace" i] {
+    font-family: var(--font-mono);
+  }
 }
 .alignCenter {
   margin: 1em 0;
-}
-.alignCenter > *:first-child {
-  border: none;
-  /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
-     support flexbox yet.
-  */
-  display: table;
-  margin: 0 auto;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
+       support flexbox yet.
+    */
+    display: table;
+    margin: 0 auto;
+  }
 }
 
 /* lists */
@@ -425,26 +426,25 @@ dl {
     --indent: 5ch;
     & > dt {
       min-width: calc(var(--indent) - 2ch);
+      float: none;
     }
-  }
-  &.olPercent > dt {
-    float: none;
   }
 
   dl > dd > & {
     margin-top: 0.5em;
     margin-bottom: 0;
   }
-}
-dl:not(.dlNewline) > dt {
-  float: left;
-  margin-right: 2ch;
-  min-width: 8ch;
-}
-dl > dd {
-  margin-bottom: .8em;
-  margin-left: var(--indent) !important; /* stupid element overrides */
-  min-height: 2ex;
+
+  &:not(.dlNewline) > dt {
+    float: left;
+    margin-right: 2ch;
+    min-width: 8ch;
+  }
+  & > dd {
+    margin-bottom: .8em;
+    margin-left: var(--indent) !important; /* stupid element overrides */
+    min-height: 2ex;
+  }
 }
 :is(dl.compact, .dlCompact) > dd {
   margin-bottom: 0;
@@ -460,20 +460,22 @@ dl > dd {
 }
 
 /* links */
-a, a[href].selfRef:hover {
+a {
   text-decoration: none;
+  &[href] {
+    color: var(--link-color);
+    &:hover { text-decoration: underline; }
+    &.selfRef {
+      color: var(--text-color);
+      &:hover {
+        text-decoration: none;
+        background-color: var(--highlight-color);
+      }
+    }
+  }
 }
-a[href] {
-  color: var(--link-color);
-}
-a[href].selfRef, .iref + a[href].internal {
+.iref + a[href].internal {
   color: var(--text-color);
-}
-a[href]:hover {
-  text-decoration: underline;
-}
-a[href].selfRef:hover {
-  background-color: var(--highlight-color);
 }
 a.xref:is(.cite, .auto), :is(#status-of-memo, #copyright) a {
   white-space: nowrap;
@@ -509,9 +511,9 @@ img {
 figure {
   margin: 0.5em 0;
   padding: 0;
-}
-figure blockquote {
-  margin: 0.8em 0.4em 0.4em;
+  & blockquote {
+    margin: 0.8em 0.4em 0.4em;
+  }
 }
 figcaption, caption {
   font-style: italic;
@@ -521,17 +523,19 @@ figcaption, caption {
 }
 @media screen {
   /* Auto-collapse boilerplate. */
-  :is(#status-of-memo, #copyright) p {
-    margin: -2px 0;
-    max-height: 0;
-    transition: max-height 2s ease, margin 0.5s ease 0.5s;
-    overflow: hidden;
-  }
-  :is(#status-of-memo, #copyright):hover p,
-  :is(#status-of-memo, #copyright) h2:target ~ p {
-    margin: 0.5em 0;
-    max-height: 500px;
-    overflow: auto;
+  :is(#status-of-memo, #copyright) {
+    & p {
+      margin: -2px 0;
+      max-height: 0;
+      transition: max-height 2s ease, margin 0.5s ease 0.5s;
+      overflow: hidden;
+    }
+    &:hover p,
+    & h2:target ~ p {
+      margin: 0.5em 0;
+      max-height: 500px;
+      overflow: auto;
+    }
   }
   pre, svg {
     display: inline-block;
@@ -567,6 +571,7 @@ aside, blockquote {
 }
 blockquote {
   margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
 }
 cite {
   display: block;
@@ -580,25 +585,17 @@ table {
   max-width: 100%;
   margin: 0 0 1em;
   border-collapse: collapse;
-}
-table.right {
-  margin-left: auto;
-}
-table.center {
-  margin-left: auto;
-  margin-right: auto;
-}
-table.left {
-  margin-right: auto;
-}
-table .text-left {
-  text-align: left;
-}
-table .text-center {
-  text-align: center;
-}
-table .text-right {
-  text-align: right;
+  &.right { margin-left: auto; }
+  &.center { margin-left: auto; margin-right: auto; }
+  &.left { margin-right: auto; }
+  & .text-left { text-align: left; }
+  & .text-center { text-align: center; }
+  & .text-right { text-align: right; }
+  & caption {
+    margin: 0;
+    padding: 3px 0 3px 1em;
+  }
+  & p { margin: 0; }
 }
 
 thead, tbody {
@@ -618,13 +615,6 @@ th {
 :is(tr:nth-child(2n+1), thead+tbody > tr:nth-child(2n)) > td {
   background-color: var(--highlight-color);
 }
-table caption {
-  margin: 0;
-  padding: 3px 0 3px 1em;
-}
-table p {
-  margin: 0;
-}
 
 /* pilcrow */
 a.pilcrow {
@@ -635,18 +625,16 @@ a.pilcrow {
     color: var(--pilcrow-weak);
     &:hover { text-decoration: none; }
   }
-}
-@media not print {
-  :hover > a.pilcrow {
-    opacity: 1;
+  @media not print {
+    :hover > &, &:focus {
+      opacity: 1;
+    }
+    &[href]:hover {
+      color: var(--pilcrow-strong);
+      background-color: transparent;
+    }
   }
-  a.pilcrow[href]:hover {
-    color: var(--pilcrow-strong);
-    background-color: transparent;
-  }
-}
-@media print {
-  a.pilcrow {
+  @media print {
     display: none;
   }
 }
@@ -705,9 +693,9 @@ sub, sup {
   font-size: 0.9em;
   font-style: italic;
   margin-top: 2em;
-}
-.docInfo .prepared {
-  float: right;
+  & .prepared {
+    float: right;
+  }
 }
 
 /* table of contents */
@@ -797,23 +785,27 @@ hr.addr {
   max-width: calc(100% - 16px);
 }
 @media (min-width: 500px) {
-  #authors-addresses > section {
-    column-count: 2;
-    column-gap: 20px;
-  }
-  #authors-addresses > section > h2 {
-    column-span: all;
-  }
-  /* hack for break-inside: avoid-column */
-  #authors-addresses address {
-    display: inline-block;
-    break-inside: avoid-column;
+  #authors-addresses {
+    & > section {
+      column-count: 2;
+      column-gap: 20px;
+    }
+    & > section > h2 {
+      column-span: all;
+    }
+    /* hack for break-inside: avoid-column */
+    & address {
+      display: inline-block;
+      break-inside: avoid-column;
+    }
   }
 }
 
 /* Comments */
-.rfcEditorRemove p:first-of-type {
-  font-style: italic;
+.rfcEditorRemove {
+  & p:first-of-type {
+    font-style: italic;
+  }
 }
 .cref {
   background-color: rgba(249, 232, 105, 0.3);
@@ -824,19 +816,21 @@ hr.addr {
 }
 
 @media screen {
-  #toc nav {
-    font-family: var(--font-title);
-    font-weight: 360;
-    & > ul { margin-bottom: 2em; }
-    & ul {
-      margin: 0 0 0 4px;
-      & :is(p, li) {
-        margin: 2px 0;
+  #toc {
+    & nav {
+      font-family: var(--font-title);
+      font-weight: 360;
+      & > ul { margin-bottom: 2em; }
+      & ul {
+        margin: 0 0 0 4px;
+        & :is(p, li) {
+          margin: 2px 0;
+        }
       }
     }
-  }
-  #toc a.toplink {
-    float: right;
+    & a.toplink {
+      float: right;
+    }
   }
 }
 @media not screen {
@@ -857,54 +851,54 @@ hr.addr {
     margin: 0;
     border-bottom: 1px solid #ccc;
     opacity: 0.6;
-  }
-  #toc h2 {
-    margin: 0;
-    padding: 2px 0 2px 6px;
-    padding-right: 1em;
-    font-size: 18px;
-    line-height: 24px;
-    min-width: 190px;
-    text-align: right;
-    background-color: #444;
-    color: white;
-    cursor: pointer;
-    &::before { /* css hamburger */
-      float: right;
-      position: relative;
-      width: 1em;
-      height: 1px;
-      left: -164px;
-      margin: 8px 0 0 0;
-      background: white none repeat scroll 0 0;
-      box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
-      content: "";
+    & h2 {
+      margin: 0;
+      padding: 2px 0 2px 6px;
+      padding-right: 1em;
+      font-size: 18px;
+      line-height: 24px;
+      min-width: 190px;
+      text-align: right;
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+      &::before { /* css hamburger */
+        float: right;
+        position: relative;
+        width: 1em;
+        height: 1px;
+        left: -164px;
+        margin: 8px 0 0 0;
+        background: white none repeat scroll 0 0;
+        box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+        content: "";
+      }
     }
-  }
-  #toc nav {
-    display: none;
-    background-color: var(--background-color);
-    padding: 0.5em 1em 1em;
-    overflow: auto;
-    overscroll-behavior: contain;
-    height: calc(100vh - 48px);
-    border-left: 1px solid #ddd;
-  }
-  #toc.active {
-    opacity: 1;
-    & nav { display: block; }
-  }
-  /* Make the collapsed ToC header render white on gray also when it's a link */
-  #toc h2 a,
-  #toc h2 a:is(:link, :focus, :hover),
-  #toc a.toplink,
-  #toc a.toplink:hover {
-    color: white;
-    background-color: #444;
-    text-decoration: none;
-  }
-  #toc a.toplink {
-    margin: 2px 0.5em 0;
+    & nav {
+      display: none;
+      background-color: var(--background-color);
+      padding: 0.5em 1em 1em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      height: calc(100vh - 48px);
+      border-left: 1px solid #ddd;
+    }
+    &.active {
+      opacity: 1;
+      & nav { display: block; }
+    }
+    /* Make the collapsed ToC header render white on gray also when it's a link */
+    & h2 a,
+    & h2 a:is(:link, :focus, :hover),
+    & a.toplink,
+    & a.toplink:hover {
+      color: white;
+      background-color: #444;
+      text-decoration: none;
+    }
+    & a.toplink {
+      margin: 2px 0.5em 0;
+    }
   }
 }
 
@@ -923,26 +917,26 @@ hr.addr {
     margin: 0;
     padding: 0;
     z-index: 1;
-  }
-  #toc h2 {
-    margin: 0;
-    padding: 0.25em 1em 1em 0;
-  }
-  #toc nav {
-    display: block;
-    height: calc(90vh - 84px);
-    bottom: 0;
-    padding: 0.5em 0 2em;
-    overflow: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
+    & h2 {
+      margin: 0;
+      padding: 0.25em 1em 1em 0;
+    }
+    & nav {
+      display: block;
+      height: calc(90vh - 84px);
+      bottom: 0;
+      padding: 0.5em 0 2em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    & a.toplink {
+      margin: 8px 0.5em 0;
+    }
   }
   img { /* future proofing */
     max-width: 100%;
     height: auto;
-  }
-  #toc a.toplink {
-    margin: 8px 0.5em 0;
   }
 }
 
@@ -958,12 +952,13 @@ hr.addr {
   #n-copyright-notice {
     border-bottom: none;
   }
-  #toc, #n-introduction {
-    page-break-before: always;
-  }
   #toc {
+    page-break-before: always;
     border-top: none;
     padding-top: 0;
+  }
+  #n-introduction {
+    page-break-before: always;
   }
   figure, pre, .vcard {
     page-break-inside: avoid;
@@ -1025,17 +1020,19 @@ hr.addr {
 }
 
 /* SVG Trick: a prefix match works because only black and white are allowed */
-svg :is([stroke="black"], [stroke^="#000"]) {
-  stroke: var(--text-color);
-}
-svg :is([stroke="white"], [stroke^="#fff"]) {
-  stroke: var(--background-color);
-}
-svg :is([fill="black"], [fill^="#000"], :not([fill])) {
-  fill: var(--text-color);
-}
-svg :is([fill="white"], [fill^="#fff"]) {
-  fill: var(--background-color);
+svg {
+  & :is([stroke="black"], [stroke^="#000"]) {
+    stroke: var(--text-color);
+  }
+  & :is([stroke="white"], [stroke^="#fff"]) {
+    stroke: var(--background-color);
+  }
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
+    fill: var(--text-color);
+  }
+  & :is([fill="white"], [fill^="#fff"]) {
+    fill: var(--background-color);
+  }
 }
 </style>
 
@@ -1045,11 +1042,11 @@ svg :is([fill="white"], [fill^="#fff"]) {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">WebTransport-WS</td>
-<td class="right">May 2025</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Richter</td>
-<td class="center">Expires 25 November 2025</td>
+<td class="center">Expires 26 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1062,12 +1059,12 @@ svg :is([fill="white"], [fill^="#fff"]) {
 <dd class="internet-draft">draft-richter-webtransport-websocket-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2025-05-24" class="published">24 May 2025</time>
+<time datetime="2026-12-23" class="published">23 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2025-11-25">25 November 2025</time></dd>
+<dd class="expires"><time datetime="2027-06-26">26 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1110,7 +1107,7 @@ This document outlines a protocol, based on WebSocket <span>[<a href="#WEBSOCKET
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 25 November 2025.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 26 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1119,7 +1116,7 @@ This document outlines a protocol, based on WebSocket <span>[<a href="#WEBSOCKET
 <a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
         </h2>
 <p id="section-boilerplate.2-1">
-            Copyright (c) 2025 IETF Trust and the persons identified as the
+            Copyright (c) 2026 IETF Trust and the persons identified as the
             document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.2-2">
             This document is subject to BCP 78 and the IETF Trust's Legal
@@ -1206,13 +1203,13 @@ This document outlines a protocol, based on WebSocket <span>[<a href="#WEBSOCKET
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
 <p id="section-1-1">WebTransport <span>[<a href="#OVERVIEW" class="cite xref">OVERVIEW</a>]</span> is designed to facilitate communication for Web clients over HTTP/3 <span>[<a href="#HTTP3" class="cite xref">HTTP3</a>]</span>, leveraging QUIC <span>[<a href="#QUIC" class="cite xref">QUIC</a>]</span> semantics with streams or datagrams <span>[<a href="#DATAGRAM" class="cite xref">DATAGRAM</a>]</span>. In cases where UDP-based traffic is restricted, HTTP/2 protocol <span>[<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> serves as an alternative built solely on HTTP semantics.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">Both <span>[<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> and <span>[<a href="#WEBTRANSPORT-H3" class="cite xref">WEBTRANSPORT-H3</a>]</span> variants require a native WebClient implementation due to the usual unavailability of plain UDP and TCP/IP socket access for scripts within WebClients<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-2">Both <span>[<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> and <span>[<a href="#WEBTRANSPORT-H3" class="cite xref">WEBTRANSPORT-H3</a>]</span> variants require a native WebClient implementation due to the usual unavailability of plain UDP and TCP/IP socket access for scripts within WebClients.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">This document defines a protocol that can be implemented on the WebClient using available scripting languages without altering the WebClient's native code.
 It uses the widespread WebSocket protocol as the base without modification.
 However, a direct implementation in a WebClient is possible.<a href="#section-1-3" class="pilcrow">¶</a></p>
-<p id="section-1-4">The protocol utilizes capsule semantics derived from <span>[<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> and translates them into WebSocket frames. By relying on WebSockets, also intermediates such as proxies
-unaware of WebTransports can apply application-layer processing.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5">An implementation should support both WebSocket over http/1 and http/2.
+<p id="section-1-4">The protocol utilizes capsule semantics derived from <span>[<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> and translates them into WebSocket frames. By relying on WebSockets, intermediates such as proxies
+unaware of WebTransports can also apply application-layer processing.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">An implementation should support both WebSocket over HTTP/1.1 and HTTP/2.
 The server should incorporate WebTransport flow control constraints and capsule processing into its WebSocket parser code. Therefore, using unmodified existing WebSocket code is not recommended.<a href="#section-1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1225,7 +1222,7 @@ The server should incorporate WebTransport flow control constraints and capsule 
 "<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
 described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
 appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
-<p id="section-2-2">The document follows the terminology defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-09#section-1.2" class="relref">Section 1.2</a> of [<a href="#OVERVIEW" class="cite xref">OVERVIEW</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-2">The document follows the terminology defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-14#section-1.2" class="relref">Section 1.2</a> of [<a href="#OVERVIEW" class="cite xref">OVERVIEW</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="protocol-overview">
@@ -1233,7 +1230,7 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
       <h2 id="name-protocol-overview">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-protocol-overview" class="section-name selfRef">Protocol Overview</a>
       </h2>
-<p id="section-3-1">WebTransport servers are identified by an HTTPS URI per <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-semantics-19#section-4.2.2" class="relref">Section 4.2.2</a> of [<a href="#HTTP" class="cite xref">HTTP</a>]</span>.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-1">WebTransport servers are identified by an HTTPS URI per <span><a href="https://rfc-editor.org/rfc/rfc9110#section-4.2.2" class="relref">Section 4.2.2</a> of [<a href="#HTTP" class="cite xref">HTTP</a>]</span>.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <p id="section-3-2">The protocol uses <span>[<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> semantics with the following modifications.<a href="#section-3-2" class="pilcrow">¶</a></p>
 <div id="connection-version-negotiation-and-application-level-protocol">
 <section id="section-3.1">
@@ -1241,10 +1238,10 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
 <a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-connection-version-negotiat" class="section-name selfRef">Connection, version negotiation and application level protocol</a>
         </h3>
 <p id="section-3.1-1">The WebSocket connection is established according to <span><a href="https://rfc-editor.org/rfc/rfc6455#section-4" class="relref">Section 4</a> of [<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span> or <span>[<a href="#WEBSOCKET-H2" class="cite xref">WEBSOCKET-H2</a>]</span>.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
-<p id="section-3.1-2">When a WebSocket connection is established, both the client and server select the WebTransport-Websocket protocol by setting |Sec-WebSocket-Protocol| <span><a href="https://rfc-editor.org/rfc/rfc6455#section-1.9" class="relref">Section 1.9</a> of [<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span> to the supported versions. The protocol names follow the scheme "webtransport_VERSIONNAME" or additionally "webtransport_VERSIONNAME_APPLICATIONLEVELPROTOCOL, where VERSIONNAME identifies the particular protocol version and APPLICATIONLEVELPROTOCOL an application-level protocol. For this protocol version, VERSIONNAME would be "kDraft3" and the |Sec-WebSocket-Protocol| field would include "webtransport_kDraft2" or additionally "webtransport_kDraft2_application_level_protocol" for an application-level protocol "application_level_protocol".
-The application level protocol is the same available handled via <code>WT-Available-Protocols</code> and <code>WT-Protocol</code>  described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-11#section-3.4" class="relref">Section 3.4</a> of [<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> and <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http3-12#section-3.4" class="relref">Section 3.4</a> of [<a href="#WEBTRANSPORT-H3" class="cite xref">WEBTRANSPORT-H3</a>]</span>.
+<p id="section-3.1-2">When a WebSocket connection is established, both the client and server select the WebTransport-WebSocket protocol by setting |Sec-WebSocket-Protocol| <span><a href="https://rfc-editor.org/rfc/rfc6455#section-1.9" class="relref">Section 1.9</a> of [<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span> to the supported versions. The protocol names follow the scheme "webtransport_VERSIONNAME" or additionally "webtransport_VERSIONNAME_APPLICATIONLEVELPROTOCOL", where VERSIONNAME identifies the particular protocol version and APPLICATIONLEVELPROTOCOL an application-level protocol. Because the underscore ("_") character is reserved as a delimiter for future extensions, neither VERSIONNAME nor APPLICATIONLEVELPROTOCOL may contain underscores. In accordance with <span><a href="https://rfc-editor.org/rfc/rfc6455#section-4.1" class="relref">Section 4.1</a> of [<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span>, the entire subprotocol value (including APPLICATIONLEVELPROTOCOL) <span class="bcp14">MUST</span> consist only of valid HTTP token characters. For this protocol version, VERSIONNAME would be "kDraft7" and the |Sec-WebSocket-Protocol| field would include "webtransport_kDraft7" or additionally "webtransport_kDraft7_application-level-protocol" for an application-level protocol "application-level-protocol".
+The application level protocol is the same available protocol handled via <code>WT-Available-Protocols</code> and <code>WT-Protocol</code>  described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-16#section-3.4" class="relref">Section 3.4</a> of [<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> and <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http3-17#section-3.4" class="relref">Section 3.4</a> of [<a href="#WEBTRANSPORT-H3" class="cite xref">WEBTRANSPORT-H3</a>]</span>.
 The protocol negotiation follows the procedures as described in <span><a href="https://rfc-editor.org/rfc/rfc6455#section-4.1" class="relref">Section 4.1</a> of [<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc6455#section-4.2.2" class="relref">Section 4.2.2</a> of [<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span>.
-No protocol extensions <span class="bcp14">MUST</span> BE negotiated.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
+Protocol extensions <span class="bcp14">MUST NOT</span> be negotiated.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="data-framing">
@@ -1255,9 +1252,9 @@ No protocol extensions <span class="bcp14">MUST</span> BE negotiated.<a href="#s
 <p id="section-3.2-1">The protocol uses the data frames as defined in <span><a href="https://rfc-editor.org/rfc/rfc6455#section-5" class="relref">Section 5</a> of [<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span>.
 PING and PONG frame handling is not changed <span><a href="https://rfc-editor.org/rfc/rfc6455#section-5.5" class="relref">Section 5.5</a> of [<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span>.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <p id="section-3.2-2">For closing a session, a CLOSE_WEBTRANSPORT_SESSION capsule followed by the CLOSE frame <span><a href="https://rfc-editor.org/rfc/rfc6455#section-5.5.1" class="relref">Section 5.5.1</a> of [<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span> is sent.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
-<p id="section-3.2-3">Data Frames containing Text are reserved for future use and <span class="bcp14">MUST NOT</span> be sent.
-Binary Data Frames transport CAPSULE content defined in <span>[<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> and <span>[<a href="#DATAGRAM" class="cite xref">DATAGRAM</a>]</span>. For details, refer to the next section <a href="#capsule-frames" class="auto internal xref">Section 3.3</a>. Their length is limited by WebTransport flow control, and a violation <span class="bcp14">SHOULD</span> lead to connection termination.
-CONTINUATION frames are processed per <span>[<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span> specifications. Given the streaming nature of the content, partial DATA frames or CONTINUATION frames should be promptly forwarded to corresponding streams reducing latency.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+<p id="section-3.2-3">Data Frames containing text are reserved for future use and <span class="bcp14">MUST NOT</span> be sent.
+Binary Data Frames transport CAPSULE content defined in <span>[<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> and <span>[<a href="#CAPSULE" class="cite xref">CAPSULE</a>]</span>. Each WebSocket binary message carries exactly one CAPSULE. For details, refer to the next section <a href="#capsule-frames" class="auto internal xref">Section 3.3</a>. Their length is limited by WebTransport flow control, and a violation <span class="bcp14">SHOULD</span> lead to connection termination.
+CONTINUATION frames are processed per <span>[<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span> specifications. Given the streaming nature of the content, partial DATA frames or CONTINUATION frames should be promptly forwarded to corresponding streams to reduce latency.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="capsule-frames">
@@ -1265,8 +1262,8 @@ CONTINUATION frames are processed per <span>[<a href="#WEBSOCKET" class="cite xr
         <h3 id="name-capsule-frames">
 <a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-capsule-frames" class="section-name selfRef">Capsule frames</a>
         </h3>
-<p id="section-3.3-1">This protocol adopts the mechanisms and intrinsic elements outlined in <span>[<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span>, which itself is constructed upon the CAPSULE protocol originating from <span>[<a href="#DATAGRAM" class="cite xref">DATAGRAM</a>]</span>.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
-<p id="section-3.3-2">A CAPSULE has the form in <span>[<a href="#DATAGRAM" class="cite xref">DATAGRAM</a>]</span>:<a href="#section-3.3-2" class="pilcrow">¶</a></p>
+<p id="section-3.3-1">This protocol adopts the mechanisms and intrinsic elements outlined in <span>[<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span>, which itself is constructed upon the CAPSULE protocol originating from <span>[<a href="#CAPSULE" class="cite xref">CAPSULE</a>]</span>.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-2">A CAPSULE has the form in <span>[<a href="#CAPSULE" class="cite xref">CAPSULE</a>]</span>:<a href="#section-3.3-2" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-3.3-3">
 <pre>
 Capsule {
@@ -1277,7 +1274,7 @@ Capsule {
 </pre><a href="#section-3.3-3" class="pilcrow">¶</a>
 </div>
 <p id="section-3.3-4">where Capsule Type and Length are variable-length integers.
-The Capsule Value represents the payload of the capsule, and its semantics are determined by the payload type<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+The Capsule Value represents the payload of the capsule, and its semantics are determined by the payload type.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
 <p id="section-3.3-5">In the context of WebTransport over WebSockets, CAPSULEs are substituted by binary DATA FRAMES of WebSockets, following the format:<a href="#section-3.3-5" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-3.3-6">
 <pre>
@@ -1304,7 +1301,8 @@ PayloadData {
   Capsule Length = Payload Length - sizeof(Capsule Type),
 </pre><a href="#section-3.3-11" class="pilcrow">¶</a>
 </div>
-<p id="section-3.3-12">as no Extension Data is allowed.<a href="#section-3.3-12" class="pilcrow">¶</a></p>
+<p id="section-3.3-12">as no Extension Data is allowed. If a CAPSULE is fragmented across an initial binary DATA frame and one or more CONTINUATION frames, Payload Length is the sum of the payload lengths of all frames in that WebSocket message.<a href="#section-3.3-12" class="pilcrow">¶</a></p>
+<p id="section-3.3-13">Unknown CAPSULE types <span class="bcp14">MUST</span> be ignored in accordance with <span>[<a href="#CAPSULE" class="cite xref">CAPSULE</a>]</span>. A binary message that is too short to contain a complete variable-length integer Capsule Type is malformed and <span class="bcp14">MUST</span> result in connection termination.<a href="#section-3.3-13" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="replacement-for-settings">
@@ -1312,11 +1310,10 @@ PayloadData {
         <h3 id="name-replacement-for-settings">
 <a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-replacement-for-settings" class="section-name selfRef">Replacement for SETTINGS</a>
         </h3>
-<p id="section-3.4-1"><span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-11#section-3.2" class="relref">Section 3.2</a> of [<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> requires sending an SETTINGS_WEBTRANSPORT_MAX_SESSIONS settings parameter. This is not required here, as the protocol type is negotiated using the
-subprotocol mechanism of WebSockets and SETTINGS_WEBTRANSPORT_MAX_SESSIONS equal to 1 is assumed per WebSocket connection(HTTP1)/stream(HTTP2).
-Subsections of <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-11#section-4.3" class="relref">Section 4.3</a> of [<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> require sending initial SETTINGS for flow control. As SETTINGS are not accessible for the WebSocket protocol using the existing WebSocket interfaces, a replacement is required.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
-<p id="section-3.4-2">Therefore client and server <span class="bcp14">MUST</span> send the initial flow control values using CAPSULES
-immediately before ANY other capsules such as WT_STREAM or DATAGRAM capsules have been sent.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+<p id="section-3.4-1"><span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-16#section-3.2" class="relref">Section 3.2</a> of [<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> requires sending a SETTINGS_WEBTRANSPORT_MAX_SESSIONS settings parameter. This is not required here, as the protocol type is negotiated using the
+subprotocol mechanism of WebSockets and SETTINGS_WEBTRANSPORT_MAX_SESSIONS equal to 1 is assumed per WebSocket connection (HTTP/1.1) or stream (HTTP/2).
+Subsections of <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-16#section-4.3" class="relref">Section 4.3</a> of [<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> require sending initial SETTINGS for flow control. As SETTINGS are not accessible for the WebSocket protocol using the existing WebSocket interfaces, a replacement is required.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+<p id="section-3.4-2">Therefore, immediately after the WebSocket handshake completes, both client and server <span class="bcp14">MUST</span> send all initial flow control values (Subsections of <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-16#section-4.3" class="relref">Section 4.3</a> of [<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span>) using the corresponding CAPSULES before sending any other capsules such as WT_STREAM or DATAGRAM capsules, and <span class="bcp14">MUST</span> receive the peer's initial flow control capsules before sending data governed by those limits.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1335,7 +1332,7 @@ immediately before ANY other capsules such as WT_STREAM or DATAGRAM capsules hav
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
 <p id="section-5-1">The security considerations of <span><a href="https://rfc-editor.org/rfc/rfc6455#section-10" class="relref">Section 10</a> of [<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span> also apply here.
-The last paragraph of <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-11#section-8" class="relref">Section 8</a> of [<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> is equally applicable to this protocol.<a href="#section-5-1" class="pilcrow">¶</a></p>
+The last paragraph of <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-16#section-8" class="relref">Section 8</a> of [<a href="#WEBTRANSPORT-H2" class="cite xref">WEBTRANSPORT-H2</a>]</span> is equally applicable to this protocol.<a href="#section-5-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
@@ -1348,7 +1345,7 @@ The last paragraph of <span><a href="https://datatracker.ietf.org/doc/html/draft
         <h3 id="name-websocket-subprotocol-name-">
 <a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-websocket-subprotocol-name-" class="section-name selfRef">WebSocket Subprotocol Name Registry</a>
         </h3>
-<p id="section-6.1-1">All possible subprotocol names following the format "webtransport_VERSION" and "webtransport_VERSION_SUBPROTOCOL," where VERSION is an alphanumeric string denoting the subprotocol version of this protocol and SUBPROTOCOL can be any application-level string, are added to the registry as domains for this protocol and its successors.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+<p id="section-6.1-1">All possible subprotocol names following the format "webtransport_VERSION" and "webtransport_VERSION_SUBPROTOCOL", where VERSION is an alphanumeric string denoting the subprotocol version of this protocol and SUBPROTOCOL can be any application-level string, are added to the registry as domains for this protocol and its successors.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="webtransport-websocket-protocol-version-registry">
@@ -1356,8 +1353,8 @@ The last paragraph of <span><a href="https://datatracker.ietf.org/doc/html/draft
         <h3 id="name-webtransport-websocket-prot">
 <a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-webtransport-websocket-prot" class="section-name selfRef">WebTransport WebSocket Protocol Version Registry</a>
         </h3>
-<p id="section-6.2-1">This specification establishes a new IANA registry for WebTransport Protocol Version names, intended for use with the WebSocket WebTransport Protocol, in alignment with the principles outlined in <span>[<a href="#RFC5226" class="cite xref">RFC5226</a>]</span>.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
-<p id="section-6.2-2">As part of this registry, IANA manages the following information (similar to <span>[<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span> versions):<a href="#section-6.2-2" class="pilcrow">¶</a></p>
+<p id="section-6.2-1">This specification establishes a new IANA registry for WebTransport Protocol Version names, intended for use with the WebSocket WebTransport Protocol, in alignment with the principles outlined in <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+<p id="section-6.2-2">As part of this registry, IANA manages the following information (similar to <span><a href="https://rfc-editor.org/rfc/rfc6455#section-11.6" class="relref">Section 11.6</a> of [<a href="#WEBSOCKET" class="cite xref">WEBSOCKET</a>]</span> versions):<a href="#section-6.2-2" class="pilcrow">¶</a></p>
 <p id="section-6.2-3">Version String
       The version string name as part of the subprotocol defined in <a href="#websocket-subprotocol-name-registry" class="auto internal xref">Section 6.1</a> and <a href="#connection-version-negotiation-and-application-level-protocol" class="auto internal xref">Section 3.1</a>.  The value must only include alphanumeric characters.<a href="#section-6.2-3" class="pilcrow">¶</a></p>
 <p id="section-6.2-4">Reference
@@ -1366,9 +1363,9 @@ The last paragraph of <span><a href="https://datatracker.ietf.org/doc/html/draft
 <p id="section-6.2-5">Status
       Either "Interim" or "Standard".  See below for a description.<a href="#section-6.2-5" class="pilcrow">¶</a></p>
 <p id="section-6.2-6">A version string can be either "Interim" or "Standard".<a href="#section-6.2-6" class="pilcrow">¶</a></p>
-<p id="section-6.2-7">A "Standard" version string is part of an RFC and identifies a major, stable version of the WebTransport-WebSocket protocol. The "IETF Review" IANA registration policy <span>[<a href="#RFC5226" class="cite xref">RFC5226</a>]</span> applies to "Standard" version string.<a href="#section-6.2-7" class="pilcrow">¶</a></p>
-<p id="section-6.2-8">An Internet-Draft documents an "Interim" version string. Internet-Drafts helps implementors to identify and interoperate with the WebTransport-WebSocket protocol,
-  as this current draft. The "Expert Review" IANA registration policy <span>[<a href="#RFC5226" class="cite xref">RFC5226</a>]</span> applies to the "Interim" version names. The initial Designated Experts need to be determined.<a href="#section-6.2-8" class="pilcrow">¶</a></p>
+<p id="section-6.2-7">A "Standard" version string is part of an RFC and identifies a major, stable version of the WebTransport-WebSocket protocol. The "IETF Review" IANA registration policy <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span> applies to "Standard" version strings.<a href="#section-6.2-7" class="pilcrow">¶</a></p>
+<p id="section-6.2-8">An Internet-Draft documents an "Interim" version string. Internet-Drafts help implementors to identify and interoperate with the WebTransport-WebSocket protocol,
+  such as this draft. The "Expert Review" IANA registration policy <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span> applies to the "Interim" version strings. The initial Designated Experts need to be determined.<a href="#section-6.2-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1384,21 +1381,25 @@ The last paragraph of <span><a href="https://datatracker.ietf.org/doc/html/draft
 <a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
+<dt id="CAPSULE">[CAPSULE]</dt>
+        <dd>
+<span class="refAuthor">Schinazi, D.</span> and <span class="refAuthor">L. Pardue</span>, <span class="refTitle">"HTTP Datagrams and the Capsule Protocol"</span>, <span class="seriesInfo">RFC 9297</span>, <span class="seriesInfo">DOI 10.17487/RFC9297</span>, <time datetime="2022-08" class="refDate">August 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9297">https://www.rfc-editor.org/rfc/rfc9297</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="HTTP">[HTTP]</dt>
         <dd>
-<span class="refAuthor">Fielding, R. T.</span>, <span class="refAuthor">Nottingham, M.</span>, and <span class="refAuthor">J. Reschke</span>, <span class="refTitle">"HTTP Semantics"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-httpbis-semantics-19</span>, <time datetime="2021-09-12" class="refDate">12 September 2021</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-semantics-19">https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-semantics-19</a>&gt;</span>. </dd>
+<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Semantics"</span>, <span class="seriesInfo">STD 97</span>, <span class="seriesInfo">RFC 9110</span>, <span class="seriesInfo">DOI 10.17487/RFC9110</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9110">https://www.rfc-editor.org/rfc/rfc9110</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="OVERVIEW">[OVERVIEW]</dt>
         <dd>
-<span class="refAuthor">Vasiliev, V.</span>, <span class="refTitle">"The WebTransport Protocol Framework"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-webtrans-overview-09</span>, <time datetime="2025-02-25" class="refDate">25 February 2025</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-09">https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-09</a>&gt;</span>. </dd>
+<span class="refAuthor">Kinnear, E.</span> and <span class="refAuthor">V. Vasiliev</span>, <span class="refTitle">"The WebTransport Protocol Framework"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-webtrans-overview-14</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-14">https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-14</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC2119">[RFC2119]</dt>
         <dd>
 <span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC5226">[RFC5226]</dt>
+<dt id="RFC8126">[RFC8126]</dt>
         <dd>
-<span class="refAuthor">Narten, T.</span> and <span class="refAuthor">H. Alvestrand</span>, <span class="refTitle">"Guidelines for Writing an IANA Considerations Section in RFCs"</span>, <span class="seriesInfo">RFC 5226</span>, <span class="seriesInfo">DOI 10.17487/RFC5226</span>, <time datetime="2008-05" class="refDate">May 2008</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5226">https://www.rfc-editor.org/rfc/rfc5226</a>&gt;</span>. </dd>
+<span class="refAuthor">Cotton, M.</span>, <span class="refAuthor">Leiba, B.</span>, and <span class="refAuthor">T. Narten</span>, <span class="refTitle">"Guidelines for Writing an IANA Considerations Section in RFCs"</span>, <span class="seriesInfo">BCP 26</span>, <span class="seriesInfo">RFC 8126</span>, <span class="seriesInfo">DOI 10.17487/RFC8126</span>, <time datetime="2017-06" class="refDate">June 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8126">https://www.rfc-editor.org/rfc/rfc8126</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC8174">[RFC8174]</dt>
         <dd>
@@ -1414,11 +1415,11 @@ The last paragraph of <span><a href="https://datatracker.ietf.org/doc/html/draft
 <dd class="break"></dd>
 <dt id="WEBTRANSPORT-H2">[WEBTRANSPORT-H2]</dt>
         <dd>
-<span class="refAuthor">Frindell, A.</span>, <span class="refAuthor">Kinnear, E.</span>, <span class="refAuthor">Pauly, T.</span>, <span class="refAuthor">Thomson, M.</span>, <span class="refAuthor">Vasiliev, V.</span>, and <span class="refAuthor">G. Xie</span>, <span class="refTitle">"WebTransport over HTTP/2"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-webtrans-http2-11</span>, <time datetime="2025-03-16" class="refDate">16 March 2025</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-11">https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-11</a>&gt;</span>. </dd>
+<span class="refAuthor">Frindell, A.</span>, <span class="refAuthor">Kinnear, E.</span>, <span class="refAuthor">Pauly, T.</span>, <span class="refAuthor">Thomson, M.</span>, <span class="refAuthor">Vasiliev, V.</span>, and <span class="refAuthor">W. Xie</span>, <span class="refTitle">"WebTransport over HTTP/2"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-webtrans-http2-16</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-16">https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http2-16</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="WEBTRANSPORT-H3">[WEBTRANSPORT-H3]</dt>
       <dd>
-<span class="refAuthor">Frindell, A.</span>, <span class="refAuthor">Kinnear, E.</span>, and <span class="refAuthor">V. Vasiliev</span>, <span class="refTitle">"WebTransport over HTTP/3"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-webtrans-http3-12</span>, <time datetime="2025-03-03" class="refDate">3 March 2025</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http3-12">https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http3-12</a>&gt;</span>. </dd>
+<span class="refAuthor">Frindell, A.</span>, <span class="refAuthor">Kinnear, E.</span>, and <span class="refAuthor">V. Vasiliev</span>, <span class="refTitle">"WebTransport over HTTP/3"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-webtrans-http3-17</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http3-17">https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-http3-17</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -1435,7 +1436,7 @@ The last paragraph of <span><a href="https://datatracker.ietf.org/doc/html/draft
 <dd class="break"></dd>
 <dt id="HTTP3">[HTTP3]</dt>
         <dd>
-<span class="refAuthor">Bishop, M.</span>, <span class="refTitle">"HTTP/3"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-quic-http-34</span>, <time datetime="2021-02-02" class="refDate">2 February 2021</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-http-34">https://datatracker.ietf.org/doc/html/draft-ietf-quic-http-34</a>&gt;</span>. </dd>
+<span class="refAuthor">Bishop, M., Ed.</span>, <span class="refTitle">"HTTP/3"</span>, <span class="seriesInfo">RFC 9114</span>, <span class="seriesInfo">DOI 10.17487/RFC9114</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9114">https://www.rfc-editor.org/rfc/rfc9114</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="QUIC">[QUIC]</dt>
       <dd>
